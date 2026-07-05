@@ -365,7 +365,6 @@
         .pos-d { grid-area: d; } .pos-e { grid-area: e; } .pos-f { grid-area: f; }
         .pos-g { grid-area: g; } .pos-h { grid-area: h; } .pos-i { grid-area: i; }
 
-        /* BOTÓN TIRAR - SEPARADO Y MÁS GRANDE */
         .controls {
             display: flex;
             gap: 8px;
@@ -553,6 +552,145 @@
             box-shadow: 0 2px 6px rgba(255,215,0,0.3);
         }
 
+        /* ============ MODAL FIN DE JUEGO ============ */
+        #modal-fin {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #modal-fin.activo {
+            display: flex;
+        }
+
+        .modal-contenido {
+            background: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 100%);
+            border: 3px solid #ffd700;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 450px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(255,215,0,0.4);
+            text-align: center;
+        }
+
+        .modal-titulo {
+            color: #ffd700;
+            font-size: clamp(1.5em, 6vw, 2em);
+            margin: 0 0 10px 0;
+            text-shadow: 0 2px 8px rgba(255,215,0,0.5);
+        }
+
+        .modal-subtitulo {
+            color: #ecf0f1;
+            font-size: clamp(0.9em, 3vw, 1.1em);
+            margin: 0 0 20px 0;
+        }
+
+        .ganador-destacado {
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 100%);
+            color: #000;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+        }
+
+        .ganador-destacado .trofeo {
+            font-size: 2em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .ganador-destacado .nombre {
+            font-size: clamp(1.2em, 5vw, 1.6em);
+            font-weight: bold;
+        }
+
+        .ganador-destacado .puntos {
+            font-size: clamp(1em, 4vw, 1.3em);
+            margin-top: 5px;
+        }
+
+        .tabla-puntuaciones {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .tabla-puntuaciones thead th {
+            background: rgba(255,215,0,0.2);
+            color: #ffd700;
+            padding: 10px 12px;
+            font-size: clamp(0.8em, 2.5vw, 0.95em);
+            border-bottom: 2px solid #ffd700;
+            text-align: left;
+        }
+
+        .tabla-puntuaciones thead th:last-child {
+            text-align: right;
+        }
+
+        .tabla-puntuaciones tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: clamp(0.85em, 2.8vw, 1em);
+        }
+
+        .tabla-puntuaciones tbody td:first-child {
+            text-align: left;
+            color: #ecf0f1;
+        }
+
+        .tabla-puntuaciones tbody td:last-child {
+            text-align: right;
+            font-weight: bold;
+            color: #ffd700;
+            font-size: clamp(0.95em, 3vw, 1.1em);
+        }
+
+        .tabla-puntuaciones tbody tr.es-ganador {
+            background: rgba(255,215,0,0.1);
+        }
+
+        .tabla-puntuaciones tbody tr.es-ganador td:first-child::before {
+            content: '👑 ';
+        }
+
+        .tabla-puntuaciones tbody tr:nth-child(even):not(.es-ganador) {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .btn-modal {
+            background: linear-gradient(180deg, #ffd700 0%, #daa520 100%);
+            color: #000;
+            border: none;
+            padding: 14px 30px;
+            font-size: clamp(1em, 3.5vw, 1.2em);
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b8860b;
+            transition: transform 0.1s;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .btn-modal:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b8860b;
+        }
+
         @media (max-width: 400px) {
             .score-columns { gap: 6px; }
             .score-column { padding: 5px; }
@@ -563,7 +701,7 @@
 <body>
 
     <div id="start-screen">
-        <div class="start-title"> 5 DICE 🎲</div>
+        <div class="start-title">🎲 5 DICE 🎲</div>
         
         <div class="player-selector">
             <h3>Selecciona número de jugadores</h3>
@@ -577,7 +715,7 @@
             </div>
 
             <div class="mode-buttons">
-                <button class="mode-btn quick-game-btn" id="quick-game-btn" disabled>⚡ PARTIDA RÁPIDA</button>
+                <button class="mode-btn quick-game-btn" id="quick-game-btn" disabled> PARTIDA RÁPIDA</button>
                 <button class="mode-btn custom-names-btn" id="custom-names-btn" disabled>✏️ PONER NOMBRES</button>
             </div>
 
@@ -586,7 +724,7 @@
             <button class="start-game-btn" id="start-game-btn" style="display:none;">▶️ COMENZAR JUEGO</button>
         </div>
 
-        <button class="fullscreen-btn" id="fullscreen-btn">️ PANTALLA COMPLETA</button>
+        <button class="fullscreen-btn" id="fullscreen-btn">🖥️ PANTALLA COMPLETA</button>
     </div>
 
     <div id="turn-indicator" style="display:none;"></div>
@@ -632,6 +770,33 @@
         </div>
     </div>
 
+    <!-- MODAL FIN DE JUEGO -->
+    <div id="modal-fin">
+        <div class="modal-contenido">
+            <h2 class="modal-titulo">🏆 ¡JUEGO TERMINADO!</h2>
+            <p class="modal-subtitulo">Estas son las puntuaciones finales:</p>
+            
+            <div class="ganador-destacado">
+                <span class="trofeo">🏆</span>
+                <div class="nombre" id="modal-ganador-nombre">-</div>
+                <div class="puntos" id="modal-ganador-puntos">0 puntos</div>
+            </div>
+
+            <table class="tabla-puntuaciones">
+                <thead>
+                    <tr>
+                        <th>Jugador</th>
+                        <th>Puntuación</th>
+                    </tr>
+                </thead>
+                <tbody id="modal-tabla-body">
+                </tbody>
+            </table>
+
+            <button class="btn-modal" id="btn-jugar-otra">🔄 JUGAR OTRA PARTIDA</button>
+        </div>
+    </div>
+
     <script>
         const sonidoCubilete = new Audio('cubilete.ogg');
 
@@ -661,14 +826,14 @@
                 { id: 'threes', name: 'Treses', icon: '⚂' },
                 { id: 'fours', name: 'Cuatros', icon: '⚃' },
                 { id: 'fives', name: 'Cincos', icon: '⚄' },
-                { id: 'sixes', name: 'Seises', icon: '' }
+                { id: 'sixes', name: 'Seises', icon: '⚅' }
             ],
             lower: [
                 { id: 'threeKind', name: 'Trío (3 iguales)', icon: '🎲' },
                 { id: 'fourKind', name: 'Póker (4 iguales)', icon: '🎲' },
-                { id: 'fullHouse', name: 'Full House (3+2)', icon: '🏠' },
+                { id: 'fullHouse', name: 'Full House (3+2)', icon: '' },
                 { id: 'smallStraight', name: 'Escalera Pequeña (4)', icon: '📊' },
-                { id: 'largeStraight', name: 'Escalera Grande (5)', icon: '' },
+                { id: 'largeStraight', name: 'Escalera Grande (5)', icon: '📈' },
                 { id: 'yahtzee', name: 'Yahtzee (5 iguales)', icon: '⭐' },
                 { id: 'chance', name: 'Oportunidad', icon: '🎯' }
             ]
@@ -681,6 +846,8 @@
         const statusText = document.getElementById('status');
         const turnIndicator = document.getElementById('turn-indicator');
         const roundIndicator = document.getElementById('round-indicator');
+        const modalFin = document.getElementById('modal-fin');
+        const btnJugarOtra = document.getElementById('btn-jugar-otra');
 
         function hablar(texto, opciones = {}) {
             if (!('speechSynthesis' in window)) return;
@@ -762,6 +929,22 @@
             }
         });
 
+        // Botón del modal para jugar otra partida
+        btnJugarOtra.addEventListener('click', () => {
+            modalFin.classList.remove('activo');
+            document.getElementById('start-screen').classList.remove('hidden');
+            turnIndicator.style.display = 'none';
+            roundIndicator.style.display = 'none';
+            gameStarted = false;
+            // Resetear selección de jugadores
+            document.querySelectorAll('.player-btn').forEach(b => b.classList.remove('selected'));
+            selectedPlayerCount = 0;
+            document.getElementById('quick-game-btn').disabled = true;
+            document.getElementById('custom-names-btn').disabled = true;
+            document.getElementById('names-input-container').classList.remove('active');
+            document.getElementById('start-game-btn').style.display = 'none';
+        });
+
         function createEmptyScorecard() {
             return {
                 ones: null, twos: null, threes: null, fours: null, fives: null, sixes: null,
@@ -789,7 +972,7 @@
         }
 
         function updateTurnIndicator() {
-            turnIndicator.textContent = ` TURNO DE: ${players[currentPlayerIndex].name}`;
+            turnIndicator.textContent = `🎯 TURNO DE: ${players[currentPlayerIndex].name}`;
         }
 
         function updateRoundIndicator() {
@@ -997,16 +1180,44 @@
         }
 
         function endGame() {
-            let winner = players[0];
-            let maxScore = calculatePlayerTotal(players[0]);
-            for (let i = 1; i < players.length; i++) {
-                const score = calculatePlayerTotal(players[i]);
-                if (score > maxScore) { maxScore = score; winner = players[i]; }
-            }
-            setTimeout(() => {
-                alert(`¡Juego terminado! 🏆\n\nGanador: ${winner.name}\nPuntuación: ${maxScore} puntos`);
-                anunciarGanador(winner.name, maxScore);
-            }, 500);
+            // Calcular puntuaciones de todos los jugadores
+            const resultados = players.map(player => ({
+                nombre: player.name,
+                total: calculatePlayerTotal(player)
+            }));
+
+            // Ordenar de mayor a menor puntuación
+            resultados.sort((a, b) => b.total - a.total);
+
+            const ganador = resultados[0];
+
+            // Rellenar modal
+            document.getElementById('modal-ganador-nombre').textContent = ganador.nombre;
+            document.getElementById('modal-ganador-puntos').textContent = `${ganador.total} puntos`;
+
+            const tablaBody = document.getElementById('modal-tabla-body');
+            tablaBody.innerHTML = '';
+
+            resultados.forEach((res, index) => {
+                const tr = document.createElement('tr');
+                if (index === 0) tr.classList.add('es-ganador');
+                
+                const tdNombre = document.createElement('td');
+                tdNombre.textContent = res.nombre;
+                
+                const tdPuntos = document.createElement('td');
+                tdPuntos.textContent = res.total;
+                
+                tr.appendChild(tdNombre);
+                tr.appendChild(tdPuntos);
+                tablaBody.appendChild(tr);
+            });
+
+            // Mostrar modal
+            modalFin.classList.add('activo');
+
+            // Anunciar ganador por voz
+            anunciarGanador(ganador.nombre, ganador.total);
         }
 
         function calculatePlayerTotal(player) {
