@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>5 Dice - Yahtzee HTML5</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #3e2723 0%, #1b120d 100%);
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        #start-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background: linear-gradient(135deg, #3e2723 0%, #1b120d 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; padding: 20px;
+        }
+        #start-screen.hidden { display: none; }
+
+        .start-title {
+            font-size: clamp(2em, 8vw, 3em); color: #ffd700;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.5); margin-bottom: 30px; text-align: center;
+        }
+        .player-selector {
+            background: rgba(255,255,255,0.05); padding: 25px; border-radius: 15px;
+            border: 2px solid #ffd700; margin-bottom: 20px; text-align: center; max-width: 600px; width: 100%;
+        }
+        .player-selector h3 { color: #ffd700; margin: 0 0 15px 0; font-size: 1.2em; text-align: center; }
+        .player-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; justify-items: center; }
+        .player-btn {
+            padding: 15px; font-size: 1.2em; font-weight: bold; border: 2px solid #ffd700;
+            background: transparent; color: #ffd700; border-radius: 10px; cursor: pointer;
+            transition: all 0.2s; width: 100%; max-width: 120px;
+        }
+        .player-btn:hover { background: rgba(255,215,0,0.2); transform: scale(1.05); }
+        .player-btn.selected { background: #ffd700; color: #000; }
+        .mode-buttons {
+            display: flex; flex-direction: row; gap: 10px; margin-top: 15px;
+            justify-content: center; align-items: center; flex-wrap: wrap;
+        }
+        .mode-btn {
+            padding: 12px 25px; font-size: 1em; font-weight: bold; border: none;
+            border-radius: 50px; cursor: pointer; transition: all 0.2s;
+        }
+        .mode-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .quick-game-btn { background: linear-gradient(180deg, #27ae60 0%, #229954 100%); color: white; box-shadow: 0 4px 0 #1e8449; }
+        .custom-names-btn { background: linear-gradient(180deg, #3498db 0%, #2980b9 100%); color: white; box-shadow: 0 4px 0 #21618c; }
+        .fullscreen-btn {
+            background: transparent; border: 2px solid #ffd700; color: #ffd700;
+            padding: 10px 20px; border-radius: 50px; cursor: pointer; margin-top: 15px; font-weight: bold;
+        }
+        .names-input-container {
+            display: none; flex-direction: column; gap: 10px; margin: 15px auto 0 auto;
+            width: 100%; max-width: 300px; align-items: center;
+        }
+        .names-input-container.active { display: flex; }
+        .name-input {
+            padding: 10px; font-size: 1em; border: 2px solid #ffd700;
+            background: rgba(0,0,0,0.3); color: white; border-radius: 8px; text-align: center; width: 100%;
+        }
+        .start-game-btn {
+            padding: 15px 30px; font-size: 1.2em; font-weight: bold; border: none;
+            border-radius: 50px; background: linear-gradient(180deg, #ffd700 0%, #daa520 100%);
+            color: #000; box-shadow: 0 5px 0 #b8860b; cursor: pointer; margin: 20px auto 0 auto; display: block;
+        }
+
+        #turn-indicator {
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 100%); color: #000;
+            padding: 8px 20px; border-radius: 50px; font-weight: bold; font-size: clamp(0.9em, 3vw, 1.1em);
+            margin-bottom: 5px; box-shadow: 0 4px 10px rgba(255,215,0,0.3); text-align: center;
+        }
+        #round-indicator {
+            background: rgba(0,0,0,0.4); color: #ecf0f1; padding: 5px 15px; border-radius: 50px;
+            font-size: clamp(0.75em, 2.5vw, 0.9em); margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.1); text-align: center;
+        }
+        h1 { 
+            margin: 0 0 5px 0; font-size: clamp(1.2em, 4vw, 1.5em);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5); text-align: center;
+        }
+        #status {
+            font-size: clamp(0.85em, 3vw, 1em); margin-bottom: 10px;
+            background: rgba(0,0,0,0.4); padding: 5px 12px; border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1); text-align: center;
+        }
+
+        #game-table {
+            width: min(500px, 95vw);
+            background: linear-gradient(145deg, #2e7d32 0%, #1b5e20 100%);
+            border-radius: 15px; border: clamp(8px, 2vw, 10px) solid #5d4037;
+            box-shadow: inset 0 0 60px rgba(0,0,0,0.7), 0 15px 30px rgba(0,0,0,0.8), 0 0 0 6px #3e2723, 0 0 0 10px #2c1810;
+            padding: 0; position: relative; overflow: hidden;
+        }
+        #game-table::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px),
+                              repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+            pointer-events: none; z-index: 1;
+        }
+        #roll-zone { width: 100%; height: clamp(180px, 30vh, 220px); position: relative; z-index: 2; }
+        #held-zone {
+            width: 100%; height: clamp(70px, 12vh, 90px);
+            background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.4) 100%);
+            border-top: 2px solid rgba(255,255,255,0.1); position: relative;
+            display: flex; align-items: center; justify-content: center; gap: 10px; padding: 15px; z-index: 2;
+        }
+        #held-zone::before {
+            content: 'Dados Reservados'; position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+            font-size: clamp(0.6em, 2vw, 0.7em); color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;
+        }
+        #cubilete {
+            position: absolute; width: clamp(60px, 12vw, 80px); height: clamp(80px, 16vw, 100px);
+            bottom: -120px; right: -15px; background: linear-gradient(135deg, #2a2a2a 0%, #0a0a0a 100%);
+            border-radius: 25px 25px 6px 6px; border: 1px solid #333; border-top: 2px solid #a8a8a8;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.9); z-index: 100; pointer-events: none;
+        }
+        @keyframes lanzarCubilete {
+            0% { bottom: -120px; right: -15px; transform: rotate(15deg); }
+            20% { bottom: 40px; right: 50px; transform: rotate(-10deg); }
+            50% { transform: translate(-120px, -25px) rotate(-15deg); }
+            70% { transform: translate(-160px, -40px) rotate(180deg); }
+            100% { bottom: -160px; right: -80px; transform: rotate(45deg); }
+        }
+        .anim-lanzar { animation: lanzarCubilete 1.5s ease-in-out forwards; }
+
+        .die {
+            width: clamp(40px, 8vw, 50px); height: clamp(40px, 8vw, 50px);
+            background-color: #ffffff; border-radius: 8px;
+            box-shadow: 2px 3px 8px rgba(0,0,0,0.6), inset -1px -1px 3px rgba(0,0,0,0.1);
+            display: grid; grid-template-areas: "a b c" "d e f" "g h i"; padding: 6px;
+            cursor: pointer; transition: background-color 0.3s, border 0.3s, box-shadow 0.3s, transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent; user-select: none; position: absolute; opacity: 0;
+        }
+        .die.visible { opacity: 1; }
+        .die:hover:not(.held) { transform: scale(1.05); z-index: 10; }
+        .die.held {
+            background-color: #fff3cd; border: 3px solid #ffc107;
+            box-shadow: 0px 0px 15px rgba(255, 193, 7, 0.6), inset -1px -1px 3px rgba(0,0,0,0.1);
+            position: static !important; transform: scale(0.85) rotate(0deg) !important; cursor: pointer;
+        }
+        .dot {
+            width: clamp(8px, 1.5vw, 10px); height: clamp(8px, 1.5vw, 10px);
+            background-color: #2c3e50; border-radius: 50%; align-self: center; justify-self: center;
+            box-shadow: inset 1px 1px 1px rgba(0,0,0,0.3);
+        }
+        .pos-a { grid-area: a; } .pos-b { grid-area: b; } .pos-c { grid-area: c; }
+        .pos-d { grid-area: d; } .pos-e { grid-area: e; } .pos-f { grid-area: f; }
+        .pos-g { grid-area: g; } .pos-h { grid-area: h; } .pos-i { grid-area: i; }
+
+        .controls { display: flex; gap: 10px; margin-top: 10px; width: min(500px, 95vw); justify-content: center; }
+        button {
+            padding: clamp(8px, 2vw, 10px) 0; font-size: clamp(0.85em, 3vw, 0.95em); font-weight: bold;
+            border: none; border-radius: 50px; cursor: pointer; transition: transform 0.1s, opacity 0.2s;
+            width: 200px; touch-action: manipulation;
+        }
+        button:active { transform: translateY(2px); }
+        button:disabled { opacity: 0.3; filter: grayscale(1); cursor: not-allowed; }
+        #roll-btn { background: linear-gradient(180deg, #ffd700 0%, #daa520 100%); color: #000; box-shadow: 0 4px 0 #b8860b; }
+
+        #scoreboard {
+            margin-top: 10px; background: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 100%);
+            padding: 12px; border-radius: 12px; border: 2px solid #ffd700;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.7), 0 0 15px rgba(255,215,0,0.2); width: min(500px, 95vw);
+        }
+        #scoreboard h2 { text-align: center; color: #ffd700; margin: 0 0 10px 0; font-size: clamp(1em, 3.5vw, 1.2em); }
+        .score-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+        .score-column { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,215,0,0.2); }
+        .score-section h3 {
+            color: #ffd700; font-size: clamp(0.75em, 2.5vw, 0.85em); margin: 0 0 8px 0;
+            padding: 3px 8px; background: rgba(255,215,0,0.1); border-radius: 4px; border-left: 2px solid #ffd700;
+        }
+        .score-row {
+            display: flex; align-items: center; padding: 5px 8px; margin: 3px 0;
+            border-radius: 6px; transition: all 0.2s; border: 1px solid transparent;
+        }
+        .score-row.highlight {
+            background: rgba(57,255,20,0.2); border-color: rgba(57,255,20,0.5);
+            cursor: pointer; box-shadow: 0 0 8px rgba(57,255,20,0.15);
+        }
+        .score-row.highlight:hover {
+            background: rgba(57,255,20,0.35); border-color: rgba(57,255,20,0.8);
+            transform: translateX(3px); box-shadow: 0 0 12px rgba(57,255,20,0.3);
+        }
+        .score-row.disabled { background: rgba(255,255,255,0.03); opacity: 0.5; cursor: pointer; }
+        .score-row.disabled:hover { background: rgba(255,100,100,0.15); border-color: rgba(255,100,100,0.4); opacity: 0.7; }
+        .score-row.used { background: transparent; opacity: 0.2; border-color: transparent; box-shadow: none; cursor: default; }
+        .score-row.used .score-name { text-decoration: line-through; color: #555; }
+        .score-row.used .score-points { color: #555; }
+        .score-name { flex: 1; font-size: clamp(0.65em, 2.2vw, 0.75em); color: #ecf0f1; }
+        .score-points { font-weight: bold; font-size: clamp(0.75em, 2.5vw, 0.85em); color: #ffd700; min-width: 30px; text-align: right; }
+        .score-row.highlight .score-points { color: #39ff14; text-shadow: 0 0 6px rgba(57,255,20,0.5); }
+        .score-row.disabled .score-points { color: #ff6b6b; }
+        .score-bonus {
+            display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; margin: 8px 0;
+            background: rgba(57,255,20,0.15); border: 1px solid rgba(57,255,20,0.4);
+            border-radius: 6px; color: #39ff14; font-weight: bold; font-size: clamp(0.75em, 2.5vw, 0.85em);
+        }
+        .score-total {
+            display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-top: 8px;
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 100%); border-radius: 8px;
+            color: #000; font-weight: bold; font-size: clamp(0.9em, 3vw, 1em); box-shadow: 0 3px 8px rgba(255,215,0,0.3);
+        }
+
+        /* ================= OPTIMIZACIÓN MÓVIL ================= */
+        @media (max-width: 600px) {
+            body {
+                padding: 0; height: 100vh; overflow: hidden;
+                justify-content: space-between;
+            }
+            #start-screen { padding: 10px; }
+            #turn-indicator, #round-indicator, h1, #status {
+                margin: 0; padding: 3px 8px; font-size: 0.85rem; line-height: 1.2;
+            }
+            #turn-indicator { margin-bottom: 2px; }
+            #round-indicator { margin-bottom: 2px; }
+            h1 { margin-bottom: 2px; font-size: 1rem; }
+            #status { margin-bottom: 4px; font-size: 0.75rem; }
+
+            #game-table { height: 35vh; border-width: 6px; margin: 0; flex-shrink: 0; }
+            #roll-zone { height: 65%; }
+            #held-zone { height: 35%; padding: 8px; }
+            #held-zone::before { font-size: 0.6em; top: 2px; }
+
+            .die { width: clamp(32px, 10vw, 45px); height: clamp(32px, 10vw, 45px); padding: 4px; }
+            .dot { width: 7px; height: 7px; }
+
+            .controls { margin-top: 4px; flex-shrink: 0; }
+            #roll-btn { padding: 6px 0; font-size: 0.9em; width: 140px; }
+
+            #scoreboard {
+                margin-top: 4px; padding: 6px; flex-grow: 1; min-height: 0;
+                overflow: hidden; border-width: 2px;
+            }
+            #scoreboard h2 { margin-bottom: 4px; font-size: 0.9rem; }
+            .score-columns { gap: 4px; margin-bottom: 0; }
+            .score-column { padding: 4px; border-width: 1px; }
+            .score-section h3 { margin-bottom: 3px; font-size: 0.7rem; padding: 2px 4px; }
+            .score-row { padding: 2px 4px; margin: 1px 0; }
+            .score-name { font-size: 0.65rem; }
+            .score-points { font-size: 0.7rem; min-width: 18px; }
+            .score-bonus { padding: 2px 6px; margin: 2px 0; font-size: 0.65rem; }
+            .score-total { padding: 4px 8px; margin-top: 4px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <div class="start-title">🎲 5 DICE 🎲</div>
+        <div class="player-selector">
+            <h3>Selecciona número de jugadores</h3>
+            <div class="player-buttons">
+                <button class="player-btn" data-players="1">1</button>
+                <button class="player-btn" data-players="2">2</button>
+                <button class="player-btn" data-players="3">3</button>
+                <button class="player-btn" data-players="4">4</button>
+                <button class="player-btn" data-players="5">5</button>
+                <button class="player-btn" data-players="6">6</button>
+            </div>
+            <div class="mode-buttons">
+                <button class="mode-btn quick-game-btn" id="quick-game-btn" disabled>⚡ PARTIDA RÁPIDA</button>
+                <button class="mode-btn custom-names-btn" id="custom-names-btn" disabled>✏️ PONER NOMBRES</button>
+            </div>
+            <div class="names-input-container" id="names-input-container"></div>
+            <button class="start-game-btn" id="start-game-btn" style="display:none;">▶️ COMENZAR JUEGO</button>
+        </div>
+        <button class="fullscreen-btn" id="fullscreen-btn">🖥️ PANTALLA COMPLETA</button>
+    </div>
+
+    <div id="turn-indicator" style="display:none;"></div>
+    <div id="round-indicator" style="display:none;"></div>
+
+    <h1>🎲 5 Dice 🎲</h1>
+    <p id="status">Tiradas restantes: 3 | Haz clic en un dado para guardarlo</p>
+
+    <div id="game-table">
+        <div id="roll-zone"><div id="cubilete"></div></div>
+        <div id="held-zone"></div>
+    </div>
+
+    <div class="controls">
+        <button id="roll-btn">¡TIRAR!</button>
+    </div>
+
+    <div id="scoreboard">
+        <h2>📋 HOJA DE PUNTUACIÓN</h2>
+        <div class="score-columns">
+            <div class="score-column">
+                <div class="score-section"><h3>SECCIÓN SUPERIOR</h3><div id="upper-section"></div></div>
+            </div>
+            <div class="score-column">
+                <div class="score-section"><h3>SECCIÓN INFERIOR</h3><div id="lower-section"></div></div>
+            </div>
+        </div>
+        <div id="bonus-container" style="display:none;" class="score-bonus">
+            <span>🎁 BONUS (63+ puntos)</span><span id="bonus-points">+35</span>
+        </div>
+        <div class="score-total"><span>TOTAL</span><span id="total-points">0</span></div>
+    </div>
+
+    <script>
+        const sonidoCubilete = new Audio('cubilete.ogg');
+        let players = [], currentPlayerIndex = 0, currentRound = 1;
+        let diceValues = [0,0,0,0,0], heldDice = [false,false,false,false,false];
+        let rollsLeft = 3, isRolling = false, dicePositions = [], gameStarted = false;
+
+        const dotPositions = {1:['e'],2:['c','g'],3:['c','e','g'],4:['a','c','g','i'],5:['a','c','e','g','i'],6:['a','d','g','c','f','i']};
+        const categories = {
+            upper: [{id:'ones',name:'Unos',icon:'⚀'},{id:'twos',name:'Doses',icon:'⚁'},{id:'threes',name:'Treses',icon:'⚂'},{id:'fours',name:'Cuatros',icon:''},{id:'fives',name:'Cincos',icon:'⚄'},{id:'sixes',name:'Seises',icon:''}],
+            lower: [{id:'threeKind',name:'Trío (3 iguales)',icon:'🎲'},{id:'fourKind',name:'Póker (4 iguales)',icon:'🎲'},{id:'fullHouse',name:'Full House (3+2)',icon:'🏠'},{id:'smallStraight',name:'Escalera Pequeña (4)',icon:'📊'},{id:'largeStraight',name:'Escalera Grande (5)',icon:'📈'},{id:'yahtzee',name:'Yahtzee (5 iguales)',icon:'⭐'},{id:'chance',name:'Oportunidad',icon:'🎯'}]
+        };
+
+        const rollZone = document.getElementById('roll-zone'), heldZone = document.getElementById('held-zone');
+        const cubilete = document.getElementById('cubilete'), rollBtn = document.getElementById('roll-btn');
+        const statusText = document.getElementById('status'), turnIndicator = document.getElementById('turn-indicator');
+        const roundIndicator = document.getElementById('round-indicator');
+
+        function hablar(texto, opciones = {}) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(texto);
+            u.lang = 'es-ES'; u.rate = opciones.rate || 1; u.pitch = opciones.pitch || 1; u.volume = opciones.volume || 1;
+            const v = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('es'));
+            if (v) u.voice = v;
+            window.speechSynthesis.speak(u);
+        }
+        function anunciarJugador(n) { hablar(`Turno de ${n}`); }
+        function anunciarInicio() { hablar('¡Comienza el juego! Buena suerte a todos.'); }
+        function anunciarGanador(n, p) { hablar(`¡Felicidades! ${n} ha ganado con ${p} puntos.`); }
+        if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
+
+        let selectedPlayerCount = 0;
+        document.querySelectorAll('.player-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.player-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected'); selectedPlayerCount = parseInt(btn.dataset.players);
+                document.getElementById('quick-game-btn').disabled = false;
+                document.getElementById('custom-names-btn').disabled = false;
+                document.getElementById('names-input-container').classList.remove('active');
+                document.getElementById('start-game-btn').style.display = 'none';
+            });
+        });
+        document.getElementById('quick-game-btn').addEventListener('click', () => {
+            if (!selectedPlayerCount) return;
+            players = [];
+            for (let i=0; i<selectedPlayerCount; i++) players.push({name:`Jugador ${i+1}`, scorecard:createEmptyScorecard()});
+            startGame();
+        });
+        document.getElementById('custom-names-btn').addEventListener('click', () => {
+            if (!selectedPlayerCount) return;
+            const c = document.getElementById('names-input-container'); c.innerHTML = '';
+            for (let i=0; i<selectedPlayerCount; i++) {
+                const inp = document.createElement('input'); inp.type='text'; inp.className='name-input';
+                inp.placeholder=`Jugador ${i+1}`; inp.maxLength=15; c.appendChild(inp);
+            }
+            c.classList.add('active'); document.getElementById('start-game-btn').style.display = 'block';
+        });
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+            players = [];
+            document.querySelectorAll('.name-input').forEach((inp,i) => {
+                players.push({name: inp.value.trim() || `Jugador ${i+1}`, scorecard: createEmptyScorecard()});
+            });
+            startGame();
+        });
+        document.getElementById('fullscreen-btn').addEventListener('click', () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+            else document.exitFullscreen();
+        });
+
+        function createEmptyScorecard() {
+            return {ones:null,twos:null,threes:null,fours:null,fives:null,sixes:null,threeKind:null,fourKind:null,fullHouse:null,smallStraight:null,largeStraight:null,yahtzee:null,chance:null};
+        }
+        function startGame() {
+            gameStarted = true; currentPlayerIndex = 0; currentRound = 1;
+            document.getElementById('start-screen').classList.add('hidden');
+            turnIndicator.style.display = 'block'; roundIndicator.style.display = 'block';
+            updateTurnIndicator(); updateRoundIndicator(); resetDiceState(); renderDice(); renderScoreboard();
+            setTimeout(() => { anunciarInicio(); setTimeout(() => anunciarJugador(players[0].name), 2000); }, 500);
+        }
+        function updateTurnIndicator() { turnIndicator.textContent = `🎯 TURNO DE: ${players[currentPlayerIndex].name}`; }
+        function updateRoundIndicator() { roundIndicator.textContent = `RONDA ${currentRound} de 13`; }
+
+        function obtenerPosicionSegura() {
+            const r = rollZone.getBoundingClientRect(), mx = r.width-50-15, my = r.height-50-15;
+            for (let i=0; i<100; i++) {
+                const x = 15+Math.random()*(mx-15), y = 15+Math.random()*(my-15);
+                let s = true;
+                for (const p of dicePositions) if (Math.hypot(x-p.x, y-p.y)<60) { s=false; break; }
+                if (s) return {x,y};
+            }
+            return {x:15,y:15};
+        }
+        function initGame() {
+            document.querySelectorAll('.die').forEach(d=>d.remove()); heldZone.innerHTML=''; dicePositions=[];
+            for(let i=0;i<5;i++){
+                const d=document.createElement('div'); d.className='die'; d.dataset.index=i;
+                d.addEventListener('click',()=>toggleHold(parseInt(d.dataset.index))); rollZone.appendChild(d);
+            }
+            renderDice(); renderScoreboard();
+        }
+        function resetDiceState() {
+            diceValues=[0,0,0,0,0]; heldDice=[false,false,false,false,false]; dicePositions=[]; rollsLeft=3;
+            document.querySelectorAll('.die').forEach(d=>{d.classList.remove('visible','held');d.style.left='';d.style.top='';d.style.transform='';d.innerHTML='';});
+            document.querySelectorAll('.die').forEach(d=>{if(d.parentElement!==rollZone)rollZone.insertBefore(d,cubilete);});
+        }
+        function rollDice() {
+            if(rollsLeft<=0||isRolling)return; isRolling=true; rollBtn.disabled=true;
+            if(rollsLeft===3)heldDice=[false,false,false,false,false];
+            document.querySelectorAll('.die').forEach(d=>{const i=parseInt(d.dataset.index);if(!heldDice[i]){d.classList.remove('visible');d.style.left='';d.style.top='';d.style.transform='';}});
+            dicePositions=dicePositions.filter((_,i)=>heldDice[i]);
+            cubilete.classList.remove('anim-lanzar'); void cubilete.offsetWidth; cubilete.classList.add('anim-lanzar');
+            sonidoCubilete.currentTime=0; sonidoCubilete.play().catch(()=>{});
+            setTimeout(()=>{
+                let nh=[]; for(let i=0;i<5;i++)if(!heldDice[i])nh.push(i);
+                nh.forEach(i=>{diceValues[i]=Math.floor(Math.random()*6)+1;});
+                nh.forEach((i,idx)=>{
+                    setTimeout(()=>{
+                        const d=document.querySelector(`.die[data-index="${i}"]`); if(!d)return;
+                        const pos=obtenerPosicionSegura(); dicePositions.push(pos); d.innerHTML='';
+                        dotPositions[diceValues[i]].forEach(p=>{const dot=document.createElement('div');dot.className=`dot pos-${p}`;d.appendChild(dot);});
+                        d.style.left=pos.x+'px'; d.style.top=pos.y+'px'; d.style.transform=`rotate(${Math.random()*40-20}deg)`; d.classList.add('visible');
+                    }, idx*120);
+                });
+                setTimeout(()=>{rollsLeft--;isRolling=false;rollBtn.disabled=(rollsLeft===0);updateStatus();renderScoreboard();},nh.length*120+300);
+            },1100);
+        }
+        function toggleHold(i) { if(isRolling)return; if(rollsLeft===3&&diceValues[i]===0)return; heldDice[i]=!heldDice[i]; renderDice(); renderScoreboard(); }
+        function renderDice() {
+            document.querySelectorAll('.die').forEach(d=>{
+                const i=parseInt(d.dataset.index), v=diceValues[i], h=heldDice[i];
+                if(h&&v>0){if(d.parentElement!==heldZone)heldZone.appendChild(d);d.classList.add('held','visible');if(d.innerHTML==='')dotPositions[v].forEach(p=>{const dot=document.createElement('div');dot.className=`dot pos-${p}`;d.appendChild(dot);});}
+                else{if(d.parentElement!==rollZone)rollZone.insertBefore(d,cubilete);d.classList.remove('held');if(v>0)d.classList.add('visible');}
+            });
+        }
+        function calculateScore(cid) {
+            const c=[0,0,0,0,0,0]; diceValues.forEach(v=>{if(v>0)c[v-1]++;}); const s=diceValues.reduce((a,b)=>a+b,0);
+            switch(cid){
+                case 'ones':return c[0]*1; case 'twos':return c[1]*2; case 'threes':return c[2]*3; case 'fours':return c[3]*4; case 'fives':return c[4]*5; case 'sixes':return c[5]*6;
+                case 'threeKind':return c.some(x=>x>=3)?s:0; case 'fourKind':return c.some(x=>x>=4)?s:0;
+                case 'fullHouse':return (c.some(x=>x===3)&&c.some(x=>x===2))?25:0;
+                case 'smallStraight':{const r=[...new Set(diceValues.filter(v=>v>0))].sort((a,b)=>a-b);let cnt=1;for(let i=1;i<r.length;i++){if(r[i]===r[i-1]+1){cnt++;if(cnt>=4)return 30;}else cnt=1;}return 0;}
+                case 'largeStraight':{const r=[...new Set(diceValues.filter(v=>v>0))].sort((a,b)=>a-b);if(r.length===5){let cnt=1;for(let i=1;i<r.length;i++){if(r[i]===r[i-1]+1){cnt++;if(cnt>=5)return 40;}else cnt=1;}}return 0;}
+                case 'yahtzee':return c.some(x=>x===5)?50:0; case 'chance':return s; default:return 0;
+            }
+        }
+        function selectCategory(cid) {
+            if(!gameStarted)return; const p=players[currentPlayerIndex]; if(p.scorecard[cid]!==null||diceValues.every(v=>v===0))return;
+            p.scorecard[cid]=calculateScore(cid); nextPlayer();
+        }
+        function nextPlayer() {
+            currentPlayerIndex++;
+            if(currentPlayerIndex>=players.length){currentPlayerIndex=0;currentRound++;if(currentRound>13){endGame();return;}updateRoundIndicator();}
+            resetDiceState(); rollBtn.disabled=false; updateTurnIndicator(); updateStatus(); renderScoreboard(); renderDice();
+            setTimeout(()=>anunciarJugador(players[currentPlayerIndex].name),300);
+        }
+        function endGame() {
+            let w=players[0],m=calcTotal(players[0]);
+            for(let i=1;i<players.length;i++){const s=calcTotal(players[i]);if(s>m){m=s;w=players[i];}}
+            setTimeout(()=>{alert(`¡Juego terminado! 🏆\n\nGanador: ${w.name}\nPuntuación: ${m} puntos`);anunciarGanador(w.name,m);},500);
+        }
+        function calcTotal(p){let t=0,u=0;['ones','twos','threes','fours','fives','sixes'].forEach(c=>{if(p.scorecard[c]!==null){u+=p.scorecard[c];t+=p.scorecard[c];}});if(u>=63)t+=35;['threeKind','fourKind','fullHouse','smallStraight','largeStraight','yahtzee','chance'].forEach(c=>{if(p.scorecard[c]!==null)t+=p.scorecard[c];});return t;}
+        function calculateTotal(){if(!gameStarted)return 0;return calcTotal(players[currentPlayerIndex]);}
+        function renderScoreboard() {
+            if(!gameStarted)return;
+            const up=document.getElementById('upper-section'),lo=document.getElementById('lower-section'); up.innerHTML='';lo.innerHTML='';
+            const p=players[currentPlayerIndex];
+            categories.upper.forEach(c=>up.appendChild(createRow(c,p))); categories.lower.forEach(c=>lo.appendChild(createRow(c,p)));
+            const u=['ones','twos','threes','fours','fives','sixes'].reduce((s,c)=>s+(p.scorecard[c]||0),0);
+            document.getElementById('bonus-container').style.display=u>=63?'flex':'none';
+            document.getElementById('total-points').textContent=calculateTotal();
+        }
+        function createRow(c,p){
+            const r=document.createElement('div'); r.className='score-row'; const u=p.scorecard[c.id]!==null, pts=calculateScore(c.id);
+            if(u)r.classList.add('used'); else if(pts>0){r.classList.add('highlight');r.addEventListener('click',()=>selectCategory(c.id));} else {r.classList.add('disabled');r.addEventListener('click',()=>selectCategory(c.id));}
+            r.innerHTML=`<span class="score-name">${c.icon} ${c.name}</span><span class="score-points">${u?p.scorecard[c.id]:(pts>0?pts:'0')}</span>`; return r;
+        }
+        function updateStatus(){statusText.innerText=`Tiradas restantes: ${rollsLeft} | Haz clic en un dado para guardarlo`;}
+        rollBtn.addEventListener('click',rollDice); initGame();
+    </script>
+</body>
+</html>
