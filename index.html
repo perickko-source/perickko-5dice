@@ -365,10 +365,12 @@
         .pos-d { grid-area: d; } .pos-e { grid-area: e; } .pos-f { grid-area: f; }
         .pos-g { grid-area: g; } .pos-h { grid-area: h; } .pos-i { grid-area: i; }
 
+        /* BOTÓN TIRAR - SEPARADO Y MÁS GRANDE */
         .controls {
             display: flex;
             gap: 8px;
-            margin-top: 5px;
+            margin-top: 12px;
+            margin-bottom: 12px;
             width: min(500px, 95vw);
             justify-content: center;
             flex-shrink: 0;
@@ -394,14 +396,14 @@
             cursor: not-allowed;
         }
 
-        /* BOTÓN TIRAR - DOBLE DE ALTO */
         #roll-btn {
             background: linear-gradient(180deg, #ffd700 0%, #daa520 100%);
             color: #000;
-            box-shadow: 0 3px 0 #b8860b;
-            padding: clamp(12px, 3vw, 16px) 0;
-            font-size: clamp(1em, 3.5vw, 1.1em);
-            width: 200px;
+            box-shadow: 0 4px 0 #b8860b, 0 6px 15px rgba(255,215,0,0.3);
+            padding: clamp(16px, 4vw, 22px) 0;
+            font-size: clamp(1.1em, 4vw, 1.3em);
+            width: 260px;
+            letter-spacing: 1px;
         }
 
         #scoreboard {
@@ -561,7 +563,7 @@
 <body>
 
     <div id="start-screen">
-        <div class="start-title">🎲 5 DICE 🎲</div>
+        <div class="start-title"> 5 DICE 🎲</div>
         
         <div class="player-selector">
             <h3>Selecciona número de jugadores</h3>
@@ -575,7 +577,7 @@
             </div>
 
             <div class="mode-buttons">
-                <button class="mode-btn quick-game-btn" id="quick-game-btn" disabled> PARTIDA RÁPIDA</button>
+                <button class="mode-btn quick-game-btn" id="quick-game-btn" disabled>⚡ PARTIDA RÁPIDA</button>
                 <button class="mode-btn custom-names-btn" id="custom-names-btn" disabled>✏️ PONER NOMBRES</button>
             </div>
 
@@ -584,7 +586,7 @@
             <button class="start-game-btn" id="start-game-btn" style="display:none;">▶️ COMENZAR JUEGO</button>
         </div>
 
-        <button class="fullscreen-btn" id="fullscreen-btn">🖥️ PANTALLA COMPLETA</button>
+        <button class="fullscreen-btn" id="fullscreen-btn">️ PANTALLA COMPLETA</button>
     </div>
 
     <div id="turn-indicator" style="display:none;"></div>
@@ -605,7 +607,7 @@
     </div>
 
     <div id="scoreboard">
-        <h2> HOJA DE PUNTUACIÓN</h2>
+        <h2>📋 HOJA DE PUNTUACIÓN</h2>
         <div class="score-columns">
             <div class="score-column">
                 <div class="score-section">
@@ -654,21 +656,21 @@
 
         const categories = {
             upper: [
-                { id: 'ones', name: 'Unos', icon: '' },
-                { id: 'twos', name: 'Doses', icon: '' },
-                { id: 'threes', name: 'Treses', icon: '' },
-                { id: 'fours', name: 'Cuatros', icon: '' },
-                { id: 'fives', name: 'Cincos', icon: '' },
-                { id: 'sixes', name: 'Seises', icon: '⚅' }
+                { id: 'ones', name: 'Unos', icon: '⚀' },
+                { id: 'twos', name: 'Doses', icon: '⚁' },
+                { id: 'threes', name: 'Treses', icon: '⚂' },
+                { id: 'fours', name: 'Cuatros', icon: '⚃' },
+                { id: 'fives', name: 'Cincos', icon: '⚄' },
+                { id: 'sixes', name: 'Seises', icon: '' }
             ],
             lower: [
                 { id: 'threeKind', name: 'Trío (3 iguales)', icon: '🎲' },
-                { id: 'fourKind', name: 'Póker (4 iguales)', icon: '' },
+                { id: 'fourKind', name: 'Póker (4 iguales)', icon: '🎲' },
                 { id: 'fullHouse', name: 'Full House (3+2)', icon: '🏠' },
                 { id: 'smallStraight', name: 'Escalera Pequeña (4)', icon: '📊' },
-                { id: 'largeStraight', name: 'Escalera Grande (5)', icon: '📈' },
+                { id: 'largeStraight', name: 'Escalera Grande (5)', icon: '' },
                 { id: 'yahtzee', name: 'Yahtzee (5 iguales)', icon: '⭐' },
-                { id: 'chance', name: 'Oportunidad', icon: '' }
+                { id: 'chance', name: 'Oportunidad', icon: '🎯' }
             ]
         };
 
@@ -787,7 +789,7 @@
         }
 
         function updateTurnIndicator() {
-            turnIndicator.textContent = `🎯 TURNO DE: ${players[currentPlayerIndex].name}`;
+            turnIndicator.textContent = ` TURNO DE: ${players[currentPlayerIndex].name}`;
         }
 
         function updateRoundIndicator() {
